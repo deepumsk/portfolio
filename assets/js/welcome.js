@@ -171,10 +171,37 @@
 
   // "Start with voice": close and switch the hero mic on, straight from the
   // tap so the browser can ask for the microphone
+  function speakWelcome(done) {
+    if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
+      if (done) done();
+      return;
+    }
+    try {
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance("Welcome to Sandeep's portfolio. Say Hey Sandeep, open About, Portfolio, or Experience.");
+      u.rate = 1.0;
+      u.pitch = 1.02;
+      var finished = false;
+      var finish = function() {
+        if (finished) return;
+        finished = true;
+        if (done) done();
+      };
+      u.onend = finish;
+      u.onerror = finish;
+      window.speechSynthesis.speak(u);
+      setTimeout(finish, 6500);
+    } catch (err) {
+      if (done) done();
+    }
+  }
+
   voiceBtn.addEventListener('click', function() {
     close(function() {
-      var mic = heroMic();
-      if (mic && !mic.hidden && mic.getAttribute('aria-pressed') !== 'true') mic.click();
+      speakWelcome(function() {
+        var mic = heroMic();
+        if (mic && !mic.hidden && mic.getAttribute('aria-pressed') !== 'true') mic.click();
+      });
     });
   });
 
